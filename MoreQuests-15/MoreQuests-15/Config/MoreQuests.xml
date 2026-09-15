@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<config>
+    <!-- You can modify the number of quests at each distance here -->
+    <!-- The game may not always be able to provide enough quests at each distance -->
+    <!-- The total number of quests must not exceed 15, or the default configuration of 6/5/4 will be used -->
+    <property name="NumCloseQuests" value="6" />
+    <property name="NumMediumQuests" value="5" />
+    <property name="NumFarQuests" value="4" />
+</config>

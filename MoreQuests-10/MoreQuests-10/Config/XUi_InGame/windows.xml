@@ -1,0 +1,9 @@
+<config>
+    <!-- Resize and move window to fit more quests -->
+    <setattribute xpath="/windows/window[@name='windowResponses']" name="height">600</setattribute>
+    <setattribute xpath="/windows/window[@name='windowResponses']" name="pos">-825,70</setattribute>
+
+    <!-- Resize grid and set appropriate number of rows -->
+    <setattribute xpath="/windows/window[@name='windowResponses']/grid[@name='items']" name="height">540</setattribute>
+    <setattribute xpath="/windows/window[@name='windowResponses']/grid[@name='items']" name="rows">13</setattribute>
+</config>

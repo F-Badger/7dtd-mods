@@ -1,0 +1,23 @@
+<config>
+	<!-- Enable multiple quests -->
+	<remove xpath="/dialogs/dialog[@id='trader']/response[@id='jobsnone']"/>
+	<remove xpath="/dialogs/dialog[@id='trader']/response[contains(@id,'jobshave') and not(@id='specialjobshave')]/requirement[@type='QuestStatus']"/>
+
+	<!-- Enable up to 15 quests -->
+	<insertAfter xpath="//dialog[@id='trader']/statement[@id='currentjobs1' or @id='currentjobs2' or @id='currentjobs3' or @id='currentjobs4' or @id='currentjobs5' or @id='currentjobs6']/quest_entry[@listindex='6']">
+		<quest_entry listindex="7" tier="1"/>
+		<quest_entry listindex="8" tier="1"/>
+		<quest_entry listindex="9" tier="1"/>
+		<quest_entry listindex="10" tier="1"/>
+		<quest_entry listindex="11" tier="1"/>
+		<quest_entry listindex="12" tier="1"/>
+		<quest_entry listindex="13" tier="1"/>
+		<quest_entry listindex="14" tier="1"/>
+	</insertAfter>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs1']/quest_entry/@tier">1</set>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs2']/quest_entry/@tier">2</set>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs3']/quest_entry/@tier">3</set>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs4']/quest_entry/@tier">4</set>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs5']/quest_entry/@tier">5</set>
+	<set xpath="/dialogs/dialog[@id='trader']/statement[@id='currentjobs6']/quest_entry/@tier">6</set>
+</config>

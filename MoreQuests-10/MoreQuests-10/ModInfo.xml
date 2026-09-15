@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xml>
+	<Name value="MoreQuests" />
+	<DisplayName value="More Quests" />
+	<Description value="Traders offer 10 quests rather than the default 7. Also enable multiple quests to be accepted at once" />
+	<Author value="hecutthechicken" />
+	<Version value="1.0.0" />
+</xml>
