@@ -67,5 +67,10 @@
     <Compile Include="SandboxOptionsXmlReader.cs" />
     <Compile Include="XUiC_ModsSandboxOptionEntry.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Config\XUi\ModsTabTemplates.xml">
+      <LogicalName>SandboxOptionsFramework.Config.XUi.ModsTabTemplates.xml</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
