@@ -67,11 +67,5 @@
     <Compile Include="SandboxOptionsXmlReader.cs" />
     <Compile Include="XUiC_ModsSandboxOptionEntry.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <WCFMetadata Include="Connected Services\" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Config\XUi_Menu\windows.xml" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
