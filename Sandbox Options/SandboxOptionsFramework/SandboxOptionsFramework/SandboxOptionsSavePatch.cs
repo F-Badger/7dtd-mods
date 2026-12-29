@@ -139,3 +139,79 @@ namespace SandboxOptionsFramework
         }
     }
 }
+
+
+    [HarmonyPatch]
+    public static class SandboxOptionsHasChangesPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            Type sandboxOptionsType =
+                AccessTools.TypeByName("XUiC_SandboxOptions");
+
+            return sandboxOptionsType == null
+                ? null
+                : AccessTools.PropertyGetter(sandboxOptionsType, "HasChanges");
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(object __instance, ref bool __result)
+        {
+            if (__result || __instance == null)
+                return;
+
+            try
+            {
+                FieldInfo tabsField =
+                    AccessTools.Field(__instance.GetType(), "tabs");
+
+                Array tabs = tabsField == null
+                    ? null
+                    : tabsField.GetValue(__instance) as Array;
+
+                if (tabs == null)
+                    return;
+
+                for (int i = 0; i < tabs.Length; i++)
+                {
+                    XUiController tab = tabs.GetValue(i) as XUiController;
+
+                    if (tab == null ||
+                        !String.Equals(
+                            tab.TabKey, "Mods",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    __result = HasDirtyEntries(tab);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Failed to check mod option changes: " + ex);
+            }
+        }
+
+        private static bool HasDirtyEntries(XUiController parent)
+        {
+            if (parent == null)
+                return false;
+
+            foreach (XUiController child in parent.Children)
+            {
+                XUiC_ModsSandboxOptionEntry entry =
+                    child as XUiC_ModsSandboxOptionEntry;
+
+                if (entry != null && entry.IsDirty)
+                    return true;
+
+                if (HasDirtyEntries(child))
+                    return true;
+            }
+
+            return false;
+        }
+    }
