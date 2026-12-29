@@ -3,6 +3,7 @@ using System;
 using System.Reflection;
 using System.Linq;
 using System.Xml.Linq;
+using System.IO;
 using HarmonyLib;
 
 namespace SandboxOptionsFramework
@@ -250,41 +251,29 @@ namespace SandboxOptionsFramework
                 }
             }
 
+            XDocument templates = LoadLayoutTemplates();
+
+            if (templates == null || templates.Root == null)
+                return;
+
             foreach (LoadedModOptions mod in SandboxOptionsModLoader.LoadedMods)
             {
-                // Add a mod heading.
+                // Build the heading and spacer from the external XML templates.
                 XElement headingElement = new XElement(
-                    "rect",
-                    new XAttribute("name", "ModsHeading" + createdCount),
-                    new XAttribute("width", "670"),
-                    new XAttribute("height", "40"),
-
-                    new XElement(
-                        "label",
-                        new XAttribute("name", "ModHeadingLabel"),
-                        new XAttribute("pos", "75,-22"),
-                        new XAttribute("width", "670"),
-                        new XAttribute("height", "40"),
-                        new XAttribute("text", mod.ModId),
-                        new XAttribute("font_size", "30"),
-                        new XAttribute("color", "255,200,100,255"),
-                        new XAttribute("justify", "left"),
-                        new XAttribute("pivot", "left")
-                    )
-                );
+                    templates.Root.Element("Heading"));
+                headingElement.SetAttributeValue(
+                    "name", "ModsHeading" + createdCount);
+                headingElement.Element("label").SetAttributeValue(
+                    "text", mod.ModId);
 
                 AttachLayoutElement(gridController, headingElement);
 
-                // Reserve the second grid column so the next
-                // mod heading starts on a new row.
-                XElement spacerElement = new XElement(
-                    "rect",
-                    new XAttribute("name", "ModsHeadingSpacer" + createdCount),
-                    new XAttribute("width", "670"),
-                    new XAttribute("height", "40")
-                );
+                XElement headingSpacer = new XElement(
+                    templates.Root.Element("HeadingSpacer"));
+                headingSpacer.SetAttributeValue(
+                    "name", "ModsHeadingSpacer" + createdCount);
 
-                AttachLayoutElement(gridController, spacerElement);
+                AttachLayoutElement(gridController, headingSpacer);
 
                 int modOptionCount = 0;
 
@@ -301,50 +290,11 @@ namespace SandboxOptionsFramework
                     }
 
                     XElement rowElement = new XElement(
-                        "rect",
-                        new XAttribute(
-                            "name",
-                            "ModsFrameworkOption" + createdCount),
-                        new XAttribute("width", "670"),
-                        new XAttribute("height", "40"),
-                        new XAttribute(
-                            "controller",
-                            "SandboxOptionsFramework.ModsSandboxOptionEntry"),
-
-                        new XElement(
-                            "label",
-                            new XAttribute("name", "ControlLabel"),
-                            new XAttribute("depth", "4"),
-                            new XAttribute("pos", "0,-22"),
-                            new XAttribute("width", "320"),
-                            new XAttribute("height", "40"),
-                            new XAttribute("style", "hover"),
-                            new XAttribute("text", option.Name),
-                            new XAttribute("font_size", "28"),
-                            new XAttribute("color", "255,255,255,255"),
-                            new XAttribute("justify", "right"),
-                            new XAttribute("pivot", "left")
-                        ),
-
-                        new XElement(
-                            "combobox",
-                            new XAttribute("name", "ControlCombo"),
-                            new XAttribute("pos", "330,0"),
-                            new XAttribute("width", "320"),
-                            new XAttribute("height", "40"),
-                            new XAttribute(
-                                "type",
-                                "ComboBoxList`1[System.String]"),
-                            new XAttribute("value_wrap", "false"),
-                            new XAttribute("border_color", "64,64,64,255"),
-                            new XAttribute(
-                                "enabled_color",
-                                "255,255,255,255"),
-                            new XAttribute(
-                                "disabled_color",
-                                "160,160,160,255")
-                        )
-                    );
+                        templates.Root.Element("OptionRow"));
+                    rowElement.SetAttributeValue(
+                        "name", "ModsFrameworkOption" + createdCount);
+                    rowElement.Element("label").SetAttributeValue(
+                        "text", option.Name);
 
                     XUiView rowView =
                         XUiFromXml.parseViewComponents(
@@ -388,11 +338,9 @@ namespace SandboxOptionsFramework
                 if (modOptionCount % 2 != 0)
                 {
                     XElement spacer = new XElement(
-                        "rect",
-                        new XAttribute("name", "ModsOptionSpacer" + createdCount),
-                        new XAttribute("width", "670"),
-                        new XAttribute("height", "40")
-                    );
+                        templates.Root.Element("OptionSpacer"));
+                    spacer.SetAttributeValue(
+                        "name", "ModsOptionSpacer" + createdCount);
 
                     AttachLayoutElement(gridController, spacer);
                 }
@@ -401,6 +349,36 @@ namespace SandboxOptionsFramework
             Log.Out(
                 "[SandboxOptionsFramework] XML option rows created: " +
                 createdCount);
+        }
+
+        private static XDocument LoadLayoutTemplates()
+        {
+            const string resourceName =
+                "SandboxOptionsFramework.Config.XUi.ModsTabTemplates.xml";
+
+            try
+            {
+                using (Stream stream =
+                    Assembly.GetExecutingAssembly()
+                        .GetManifestResourceStream(resourceName))
+                {
+                    if (stream == null)
+                    {
+                        Log.Error(
+                            "[SandboxOptionsFramework] Could not find embedded UI template: " +
+                            resourceName);
+                        return null;
+                    }
+
+                    return XDocument.Load(stream);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Failed to load UI templates: " + ex);
+                return null;
+            }
         }
 
         private static void AttachLayoutElement(
