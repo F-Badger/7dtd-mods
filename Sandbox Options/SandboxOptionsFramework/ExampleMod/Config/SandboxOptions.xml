@@ -3,8 +3,11 @@
   <Option
     id="EnableFeature"
     name="Enable Example Feature"
-    type="boolean"
-    default="true" />
+    type="list"
+    default="true">
+    <Value>true</Value>
+    <Value>false</Value>
+  </Option>
   <Option
     id="TestMode"
     name="Example Test Mode"
