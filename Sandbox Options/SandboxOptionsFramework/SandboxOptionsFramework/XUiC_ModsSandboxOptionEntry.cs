@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace SandboxOptionsFramework
 {
@@ -13,9 +13,7 @@ namespace SandboxOptionsFramework
 
         private SandboxOptionDefinition definition;
 
-        public void Configure(
-            string modId,
-            SandboxOptionDefinition option)
+        public void Configure(string modId, SandboxOptionDefinition option)
         {
             ModId = modId;
             OptionId = option.Id;
@@ -35,38 +33,21 @@ namespace SandboxOptionsFramework
 
             controlCombo.Elements.Clear();
 
-            if (definition.Type == "boolean")
-            {
-                controlCombo.Elements.Add("Off");
-                controlCombo.Elements.Add("On");
+            foreach (string value in definition.Values)
+                controlCombo.Elements.Add(value);
 
-                bool defaultValue = String.Equals(
-                    definition.DefaultValue, "true",
-                    System.StringComparison.OrdinalIgnoreCase);
-                bool savedValue = ModSandboxOptionStore.GetBoolean(
-                    ModId, OptionId, defaultValue);
+            string savedValue = ModSandboxOptionStore.GetString(
+                ModId, OptionId, definition.DefaultValue);
 
-                CurrentValue = savedValue ? "On" : "Off";
-            }
-            else if (definition.Type == "list")
-            {
-                foreach (string value in definition.Values)
-                    controlCombo.Elements.Add(value);
-
-                string savedValue = ModSandboxOptionStore.GetString(
-                    ModId, OptionId, definition.DefaultValue);
-
-                CurrentValue = definition.Values.Contains(savedValue)
-                    ? savedValue
-                    : definition.DefaultValue;
-            }
+            CurrentValue = definition.Values.Contains(savedValue)
+                ? savedValue
+                : definition.DefaultValue;
 
             controlCombo.Value = CurrentValue;
 
             Log.Out(
                 "[SandboxOptionsFramework] Created option: " +
-                ModId + "/" + OptionId +
-                " = " + CurrentValue);
+                ModId + "/" + OptionId + " = " + CurrentValue);
         }
 
         public void SaveValue()
@@ -74,18 +55,8 @@ namespace SandboxOptionsFramework
             if (definition == null || String.IsNullOrEmpty(CurrentValue))
                 return;
 
-            if (definition.Type == "boolean")
-            {
-                ModSandboxOptionStore.SetBoolean(
-                    ModId, OptionId,
-                    String.Equals(CurrentValue, "On",
-                        System.StringComparison.OrdinalIgnoreCase));
-            }
-            else if (definition.Type == "list")
-            {
-                ModSandboxOptionStore.SetString(
-                    ModId, OptionId, CurrentValue);
-            }
+            ModSandboxOptionStore.SetString(
+                ModId, OptionId, CurrentValue);
 
             IsDirty = false;
         }
@@ -97,7 +68,6 @@ namespace SandboxOptionsFramework
             string newValue)
         {
             CurrentValue = newValue;
-
             IsDirty = true;
 
             XUiC_SandboxOptions sandboxOptions =
@@ -108,8 +78,7 @@ namespace SandboxOptionsFramework
 
             Log.Out(
                 "[SandboxOptionsFramework] Option changed: " +
-                ModId + "/" + OptionId +
-                " = " + CurrentValue);
+                ModId + "/" + OptionId + " = " + CurrentValue);
         }
     }
 }
