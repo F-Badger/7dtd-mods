@@ -1,7 +1,6 @@
 using System;
 using System.Reflection;
 using HarmonyLib;
-using UnityEngine;
 
 namespace SandboxOptionsFramework
 {
@@ -21,20 +20,12 @@ namespace SandboxOptionsFramework
                 var patches = Harmony.GetPatchInfo(
                     AccessTools.Method(
                         AccessTools.TypeByName("XUiC_SandboxOptions"),
-                         "setupOptions"));
+                        "setupOptions"));
 
                 Log.Out("[SandboxOptionsFramework] setupOptions patch info: " +
                     (patches == null ? "NULL" : patches.Postfixes.Count.ToString()));
 
                 Log.Out("[SandboxOptionsFramework] Harmony patches applied.");
-
-                Type testType = ReflectionHelpers.GetTypeWithPrefix(
-                    "XUiC_",
-                    "SandboxOptionsFramework.ModsSandboxOptions");
-
-                Log.Out("[SandboxOptionsFramework] Patched lookup: " +
-                    (testType == null ? "NOT FOUND" : testType.FullName));
-
                 Log.Out("[SandboxOptionsFramework] V3.5 framework loaded.");
             }
             catch (Exception ex)
