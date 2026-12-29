@@ -1,7 +1,5 @@
-﻿
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -38,16 +36,13 @@ namespace SandboxOptionsFramework
             try
             {
                 XDocument document = XDocument.Load(filePath);
-
                 XElement root = document.Root;
 
-                if (root == null ||
-                    root.Name != "SandboxOptions")
+                if (root == null || root.Name != "SandboxOptions")
                 {
                     Log.Error(
                         "[SandboxOptionsFramework] Invalid SandboxOptions XML root: " +
                         filePath);
-
                     return options;
                 }
 
@@ -56,78 +51,63 @@ namespace SandboxOptionsFramework
                     string id = (string)element.Attribute("id");
                     string name = (string)element.Attribute("name");
                     string type = (string)element.Attribute("type");
-                    string defaultValue =
-                        (string)element.Attribute("default");
+                    string defaultValue = (string)element.Attribute("default");
 
-                    if (string.IsNullOrWhiteSpace(id) ||
-                        string.IsNullOrWhiteSpace(name) ||
-                        string.IsNullOrWhiteSpace(type) ||
+                    if (String.IsNullOrWhiteSpace(id) ||
+                        String.IsNullOrWhiteSpace(name) ||
+                        String.IsNullOrWhiteSpace(type) ||
                         defaultValue == null)
                     {
                         Log.Warning(
                             "[SandboxOptionsFramework] Skipping option with missing attributes.");
-
                         continue;
                     }
 
-                    type = type.ToLowerInvariant();
-
-                    if (type != "boolean" &&
-                        type != "list" &&
-                        type != "integer" &&
-                        type != "float")
+                    if (!String.Equals(type.Trim(), "list",
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         Log.Warning(
-                            "[SandboxOptionsFramework] Unsupported option type: " +
-                            type);
-
+                            "[SandboxOptionsFramework] Unsupported option type '" +
+                            type + "' for " + id +
+                            ". All options must use type=\"list\".");
                         continue;
                     }
 
-                    var definition =
-                        new SandboxOptionDefinition
-                        {
-                            Id = id,
-                            Name = name,
-                            Type = type,
-                            DefaultValue = defaultValue
-                        };
+                    var definition = new SandboxOptionDefinition
+                    {
+                        Id = id,
+                        Name = name,
+                        Type = "list",
+                        DefaultValue = defaultValue
+                    };
 
-                    foreach (XElement valueElement
-                        in element.Elements("Value"))
+                    foreach (XElement valueElement in element.Elements("Value"))
                     {
                         string value = valueElement.Value.Trim();
-
-                        if (!string.IsNullOrEmpty(value))
+                        if (!String.IsNullOrEmpty(value))
                             definition.Values.Add(value);
                     }
 
                     if (!Validate(definition))
                     {
                         Log.Warning(
-                            "[SandboxOptionsFramework] Invalid option definition: " +
-                            id);
-
+                            "[SandboxOptionsFramework] Invalid list option definition: " +
+                            id + ". It must contain at least one Value and its default " +
+                            "must exactly match one of those values.");
                         continue;
                     }
 
-                    if (options.Any(x =>
-                        string.Equals(
-                            x.Id,
-                            id,
-                            StringComparison.OrdinalIgnoreCase)))
+                    if (options.Any(x => String.Equals(
+                        x.Id, id, StringComparison.OrdinalIgnoreCase)))
                     {
                         Log.Warning(
-                            "[SandboxOptionsFramework] Duplicate option ID: " +
-                            id);
-
+                            "[SandboxOptionsFramework] Duplicate option ID: " + id);
                         continue;
                     }
 
                     options.Add(definition);
-
                     Log.Out(
-                        "[SandboxOptionsFramework] Loaded option: " +
+                        "[SandboxOptionsFramework] Loaded list option: " +
                         name + " (" + id + ")");
                 }
             }
@@ -141,41 +121,10 @@ namespace SandboxOptionsFramework
             return options;
         }
 
-        private static bool Validate(
-            SandboxOptionDefinition option)
+        private static bool Validate(SandboxOptionDefinition option)
         {
-            switch (option.Type)
-            {
-                case "boolean":
-                    return option.DefaultValue == "true" ||
-                           option.DefaultValue == "false";
-
-                case "list":
-                    return option.Values.Count > 0 &&
-                           option.Values.Contains(
-                               option.DefaultValue);
-
-                case "integer":
-                    int integerValue;
-
-                    return int.TryParse(
-                        option.DefaultValue,
-                        NumberStyles.Integer,
-                        CultureInfo.InvariantCulture,
-                        out integerValue);
-
-                case "float":
-                    float floatValue;
-
-                    return float.TryParse(
-                        option.DefaultValue,
-                        NumberStyles.Float,
-                        CultureInfo.InvariantCulture,
-                        out floatValue);
-
-                default:
-                    return false;
-            }
+            return option.Values.Count > 0 &&
+                option.Values.Contains(option.DefaultValue);
         }
     }
 }
