@@ -1,3 +1,6 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
 using SandboxOptionsFramework;
 
 namespace ExampleMod
@@ -5,36 +8,109 @@ namespace ExampleMod
     public sealed class ExampleMod : IModApi
     {
         private const string ModId = "ExampleMod";
+        private static Harmony harmony;
 
         public void InitMod(Mod modInstance)
         {
-            ModSandboxOptionRegistry.RegisterBoolean(
-                ModId, "EnableFeature", "Enable Example Feature", true,
-                "Turns the example feature on or off.");
+            harmony = new Harmony("com.examplemod.sandboxoptionstest");
+            harmony.PatchAll(Assembly.GetExecutingAssembly());
 
-            ModSandboxOptionRegistry.RegisterInteger(
-                ModId, "SpawnCount", "Spawn Count", 5, 0, 20, 1,
-                "Number of entities spawned by this mod.");
-
-            ModSandboxOptionRegistry.RegisterFloat(
-                ModId, "SpawnMultiplier", "Spawn Multiplier", 1.0f, 0.1f, 5.0f, 0.1f,
-                "Scales the example mod's spawn amount.");
+            Log.Out("[ExampleMod] Loaded. Saved sandbox options will be shown in-game when the player enters the world.");
         }
 
-        // Call these from the owning mod's feature code.
         public static bool FeatureEnabled
         {
             get { return ModSandboxOptionStore.GetBoolean(ModId, "EnableFeature", true); }
         }
 
-        public static int SpawnCount
+        public static string TestMode
         {
-            get { return ModSandboxOptionStore.GetInteger(ModId, "SpawnCount", 5); }
+            get { return ModSandboxOptionStore.GetString(ModId, "TestMode", "Standard"); }
         }
 
-        public static float SpawnMultiplier
+        [HarmonyPatch]
+        private static class PlayerUpdatePatch
         {
-            get { return ModSandboxOptionStore.GetFloat(ModId, "SpawnMultiplier", 1.0f); }
+            private static bool notificationShown;
+
+            private static MethodBase TargetMethod()
+            {
+                Type playerType = AccessTools.TypeByName("EntityPlayerLocal");
+                if (playerType == null)
+                {
+                    Log.Error("[ExampleMod] Could not find EntityPlayerLocal.");
+                    return null;
+                }
+
+                MethodBase method = AccessTools.Method(playerType, "Update");
+                if (method == null)
+                    Log.Error("[ExampleMod] Could not find EntityPlayerLocal.Update.");
+
+                return method;
+            }
+
+            [HarmonyPostfix]
+            private static void Postfix(object __instance)
+            {
+                if (notificationShown || __instance == null)
+                    return;
+
+                notificationShown = true;
+
+                bool enabled = FeatureEnabled;
+                string mode = TestMode;
+                string message = "Example Mod test - Feature: " +
+                    (enabled ? "ON" : "OFF") + " | Mode: " + mode;
+
+                try
+                {
+                    Type gameManagerType = AccessTools.TypeByName("GameManager");
+                    if (gameManagerType == null)
+                    {
+                        Log.Error("[ExampleMod] Could not find GameManager.");
+                        return;
+                    }
+
+                    MethodInfo tooltipMethod = null;
+                    MethodInfo[] methods = gameManagerType.GetMethods(
+                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+
+                    foreach (MethodInfo method in methods)
+                    {
+                        if (method.Name != "ShowTooltipWithAlert")
+                            continue;
+
+                        ParameterInfo[] parameters = method.GetParameters();
+                        if (parameters.Length == 3 &&
+                            parameters[0].ParameterType.IsInstanceOfType(__instance) &&
+                            parameters[1].ParameterType == typeof(string) &&
+                            parameters[2].ParameterType == typeof(string))
+                        {
+                            tooltipMethod = method;
+                            break;
+                        }
+                    }
+
+                    if (tooltipMethod == null)
+                    {
+                        Log.Warning("[ExampleMod] ShowTooltipWithAlert(EntityPlayer, string, string) was not found. Read values: " + message);
+                        return;
+                    }
+
+                    tooltipMethod.Invoke(null, new object[]
+                    {
+                        __instance,
+                        message,
+                        "levelupplayer"
+                    });
+
+                    Log.Out("[ExampleMod] Read saved sandbox options: " + message);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("[ExampleMod] Failed to show sandbox option test notification: " + ex);
+                }
+            }
         }
     }
 }
