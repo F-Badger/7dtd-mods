@@ -260,7 +260,7 @@ namespace SandboxOptionsFramework
             {
                 // Build the heading and spacer from the external XML templates.
                 XElement headingElement = new XElement(
-                    templates.Root.Element("Heading"));
+                    templates.Root.Element("Heading").Element("rect"));
                 headingElement.SetAttributeValue(
                     "name", "ModsHeading" + createdCount);
                 headingElement.Element("label").SetAttributeValue(
@@ -269,7 +269,7 @@ namespace SandboxOptionsFramework
                 AttachLayoutElement(gridController, headingElement);
 
                 XElement headingSpacer = new XElement(
-                    templates.Root.Element("HeadingSpacer"));
+                    templates.Root.Element("HeadingSpacer").Element("rect"));
                 headingSpacer.SetAttributeValue(
                     "name", "ModsHeadingSpacer" + createdCount);
 
@@ -290,7 +290,7 @@ namespace SandboxOptionsFramework
                     }
 
                     XElement rowElement = new XElement(
-                        templates.Root.Element("OptionRow"));
+                        templates.Root.Element("OptionRow").Element("rect"));
                     rowElement.SetAttributeValue(
                         "name", "ModsFrameworkOption" + createdCount);
                     rowElement.Element("label").SetAttributeValue(
@@ -338,7 +338,7 @@ namespace SandboxOptionsFramework
                 if (modOptionCount % 2 != 0)
                 {
                     XElement spacer = new XElement(
-                        templates.Root.Element("OptionSpacer"));
+                        templates.Root.Element("OptionSpacer").Element("rect"));
                     spacer.SetAttributeValue(
                         "name", "ModsOptionSpacer" + createdCount);
 
