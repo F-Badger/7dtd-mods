@@ -1,0 +1,141 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+
+namespace SandboxOptionsFramework
+{
+    [HarmonyPatch]
+    public static class SandboxOptionsSavePatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            Type sandboxOptionsType =
+                AccessTools.TypeByName("XUiC_SandboxOptions");
+
+            if (sandboxOptionsType == null)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Could not find XUiC_SandboxOptions for save patch.");
+                return null;
+            }
+
+            MethodBase method =
+                AccessTools.Method(sandboxOptionsType, "BtnSave_OnPressed");
+
+            if (method == null)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Could not find BtnSave_OnPressed.");
+            }
+
+            return method;
+        }
+
+        [HarmonyPrefix]
+        public static void Prefix(object __instance, ref bool __state)
+        {
+            __state = false;
+
+            if (__instance == null)
+                return;
+
+            try
+            {
+                FieldInfo saveButtonField =
+                    AccessTools.Field(__instance.GetType(), "btnSavePreset");
+
+                XUiC_Button saveButton = saveButtonField == null
+                    ? null
+                    : saveButtonField.GetValue(__instance) as XUiC_Button;
+
+                __state = saveButton != null &&
+                    saveButton.ViewComponent != null &&
+                    saveButton.ViewComponent.Enabled;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Could not check Save button state: " + ex);
+            }
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(object __instance, bool __state)
+        {
+            if (!__state || __instance == null)
+                return;
+
+            try
+            {
+                FieldInfo tabsField =
+                    AccessTools.Field(__instance.GetType(), "tabs");
+
+                Array tabs = tabsField == null
+                    ? null
+                    : tabsField.GetValue(__instance) as Array;
+
+                if (tabs == null)
+                    return;
+
+                for (int i = 0; i < tabs.Length; i++)
+                {
+                    XUiController tab = tabs.GetValue(i) as XUiController;
+
+                    if (tab == null ||
+                        !String.Equals(
+                            tab.TabKey, "Mods",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    int savedCount = SaveEntries(tab);
+                    Log.Out(
+                        "[SandboxOptionsFramework] Saved mod options: " +
+                        savedCount);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Failed to save mod options: " + ex);
+            }
+        }
+
+        private static int SaveEntries(XUiController parent)
+        {
+            if (parent == null)
+                return 0;
+
+            int savedCount = 0;
+
+            foreach (XUiController child in parent.Children)
+            {
+                XUiC_ModsSandboxOptionEntry entry =
+                    child as XUiC_ModsSandboxOptionEntry;
+
+                if (entry != null)
+                {
+                    try
+                    {
+                        entry.SaveValue();
+                        savedCount++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(
+                            "[SandboxOptionsFramework] Failed to save option " +
+                            entry.ModId + "/" + entry.OptionId + ": " + ex);
+                    }
+                }
+                else
+                {
+                    savedCount += SaveEntries(child);
+                }
+            }
+
+            return savedCount;
+        }
+    }
+}
