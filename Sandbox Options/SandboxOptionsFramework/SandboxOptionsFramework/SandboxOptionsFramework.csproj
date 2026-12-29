@@ -64,6 +64,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SandboxOptionsModLoader.cs" />
     <Compile Include="SandboxOptionsTabPatch.cs" />
+    <Compile Include="SandboxOptionsSavePatch.cs" />
     <Compile Include="SandboxOptionsXmlReader.cs" />
     <Compile Include="XUiC_ModsSandboxOptionEntry.cs" />
   </ItemGroup>
