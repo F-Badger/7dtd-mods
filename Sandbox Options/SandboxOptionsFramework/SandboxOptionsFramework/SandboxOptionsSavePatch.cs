@@ -141,6 +141,8 @@ namespace SandboxOptionsFramework
 }
 
 
+namespace SandboxOptionsFramework
+{
     [HarmonyPatch]
     public static class SandboxOptionsHasChangesPatch
     {
@@ -215,3 +217,4 @@ namespace SandboxOptionsFramework
             return false;
         }
     }
+
