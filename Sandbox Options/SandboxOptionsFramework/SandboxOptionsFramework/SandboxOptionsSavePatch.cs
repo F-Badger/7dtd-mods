@@ -165,32 +165,10 @@ namespace SandboxOptionsFramework
 
             try
             {
-                FieldInfo tabsField =
-                    AccessTools.Field(__instance.GetType(), "tabs");
+                XUiController sandboxOptions =
+                    __instance as XUiController;
 
-                Array tabs = tabsField == null
-                    ? null
-                    : tabsField.GetValue(__instance) as Array;
-
-                if (tabs == null)
-                    return;
-
-                for (int i = 0; i < tabs.Length; i++)
-                {
-                    XUiC_TabSelectorTab tab =
-                        tabs.GetValue(i) as XUiC_TabSelectorTab;
-
-                    if (tab == null ||
-                        !String.Equals(
-                            tab.TabKey, "Mods",
-                            StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    __result = HasDirtyEntries(tab);
-                    return;
-                }
+                __result = HasDirtyEntries(sandboxOptions);
             }
             catch (Exception ex)
             {
