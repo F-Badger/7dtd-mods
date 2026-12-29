@@ -279,12 +279,11 @@ namespace SandboxOptionsFramework
 
                 foreach (SandboxOptionDefinition option in mod.Options)
                 {
-                    if (option.Type != "boolean" &&
-                        option.Type != "list")
+                    if (option.Type != "list")
                     {
                         Log.Warning(
-                            "[SandboxOptionsFramework] UI does not yet support: " +
-                            option.Type + " (" + option.Id + ")");
+                            "[SandboxOptionsFramework] Skipping non-list option: " +
+                            option.Id);
 
                         continue;
                     }
