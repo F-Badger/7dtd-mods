@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SandboxOptions>
+  <Option
+    id="EnableFeature"
+    name="Enable Example Feature"
+    type="boolean"
+    default="true" />
+  <Option
+    id="TestMode"
+    name="Example Test Mode"
+    type="list"
+    default="Standard">
+    <Value>Standard</Value>
+    <Value>Boosted</Value>
+    <Value>Reduced</Value>
+  </Option>
+</SandboxOptions>
