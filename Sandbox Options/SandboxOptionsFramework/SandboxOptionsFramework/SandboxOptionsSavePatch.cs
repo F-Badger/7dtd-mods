@@ -168,7 +168,7 @@ namespace SandboxOptionsFramework
                 XUiController sandboxOptions =
                     __instance as XUiController;
 
-                __result = HasDirtyEntries(sandboxOptions);
+                __result = HasDirtyModEntries(sandboxOptions);
             }
             catch (Exception ex)
             {
@@ -177,7 +177,7 @@ namespace SandboxOptionsFramework
             }
         }
 
-        private static bool HasDirtyEntries(XUiController parent)
+        internal static bool HasDirtyModEntries(XUiController parent)
         {
             if (parent == null)
                 return false;
@@ -190,11 +190,50 @@ namespace SandboxOptionsFramework
                 if (entry != null && entry.IsDirty)
                     return true;
 
-                if (HasDirtyEntries(child))
+                if (HasDirtyModEntries(child))
                     return true;
             }
 
             return false;
+        }
+    }
+}
+
+
+namespace SandboxOptionsFramework
+{
+    [HarmonyPatch]
+    public static class SandboxOptionsUserPresetBindingPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            Type sandboxOptionsType =
+                AccessTools.TypeByName("XUiC_SandboxOptions");
+
+            return sandboxOptionsType == null
+                ? null
+                : AccessTools.PropertyGetter(
+                    sandboxOptionsType, "CurrentIsUserPreset");
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(
+            object __instance,
+            ref bool __result)
+        {
+            if (__result || __instance == null)
+                return;
+
+            try
+            {
+                __result = SandboxOptionsHasChangesPatch
+                    .HasDirtyModEntries(__instance as XUiController);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(
+                    "[SandboxOptionsFramework] Failed to update user-preset binding for mod changes: " + ex);
+            }
         }
     }
 }
