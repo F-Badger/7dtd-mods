@@ -86,6 +86,8 @@ namespace SandboxOptionsFramework
                 ModSandboxOptionStore.SetString(
                     ModId, OptionId, CurrentValue);
             }
+
+            IsDirty = false;
         }
 
         [XuiBindEvent("OnValueChanged", "controlCombo")]
@@ -97,6 +99,12 @@ namespace SandboxOptionsFramework
             CurrentValue = newValue;
 
             IsDirty = true;
+
+            XUiC_SandboxOptions sandboxOptions =
+                GetParentByType<XUiC_SandboxOptions>();
+
+            if (sandboxOptions != null)
+                sandboxOptions.IsDirty = true;
 
             Log.Out(
                 "[SandboxOptionsFramework] Option changed: " +
