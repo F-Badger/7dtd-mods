@@ -1,48 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModsTabTemplates>
-  <Heading name="ModsHeading" width="670" height="40">
-    <label
-      name="ModHeadingLabel"
-      pos="75,-22"
-      width="670"
-      height="40"
-      text=""
-      font_size="30"
-      color="255,200,100,255"
-      justify="left"
-      pivot="left" />
+  <Heading>
+    <rect name="ModsHeading" width="670" height="40">
+      <label
+        name="ModHeadingLabel"
+        pos="75,-22"
+        width="670"
+        height="40"
+        text=""
+        font_size="30"
+        color="255,200,100,255"
+        justify="left"
+        pivot="left" />
+    </rect>
   </Heading>
 
-  <HeadingSpacer name="ModsHeadingSpacer" width="670" height="40" />
+  <HeadingSpacer>
+    <rect name="ModsHeadingSpacer" width="670" height="40" />
+  </HeadingSpacer>
 
-  <OptionRow
-    name="ModsFrameworkOption"
-    width="670"
-    height="40"
-    controller="SandboxOptionsFramework.ModsSandboxOptionEntry">
-    <label
-      name="ControlLabel"
-      depth="4"
-      pos="0,-22"
-      width="320"
+  <OptionRow>
+    <rect
+      name="ModsFrameworkOption"
+      width="670"
       height="40"
-      style="hover"
-      text=""
-      font_size="28"
-      color="255,255,255,255"
-      justify="right"
-      pivot="left" />
-    <combobox
-      name="ControlCombo"
-      pos="330,0"
-      width="320"
-      height="40"
-      type="ComboBoxList&#96;1[System.String]"
-      value_wrap="false"
-      border_color="64,64,64,255"
-      enabled_color="255,255,255,255"
-      disabled_color="160,160,160,255" />
+      controller="SandboxOptionsFramework.ModsSandboxOptionEntry">
+      <label
+        name="ControlLabel"
+        depth="4"
+        pos="0,-22"
+        width="320"
+        height="40"
+        style="hover"
+        text=""
+        font_size="28"
+        color="255,255,255,255"
+        justify="right"
+        pivot="left" />
+      <combobox
+        name="ControlCombo"
+        pos="330,0"
+        width="320"
+        height="40"
+        type="ComboBoxList&#96;1[System.String]"
+        value_wrap="false"
+        border_color="64,64,64,255"
+        enabled_color="255,255,255,255"
+        disabled_color="160,160,160,255" />
+    </rect>
   </OptionRow>
 
-  <OptionSpacer name="ModsOptionSpacer" width="670" height="40" />
+  <OptionSpacer>
+    <rect name="ModsOptionSpacer" width="670" height="40" />
+  </OptionSpacer>
 </ModsTabTemplates>
