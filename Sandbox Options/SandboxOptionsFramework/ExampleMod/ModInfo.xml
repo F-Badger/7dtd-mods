@@ -1,0 +1,10 @@
+<xml>
+    <Name value="ExampleMod" />
+    <DisplayName value="Example Mod" />
+    <Description value="Example consumer of Sandbox Options Framework." />
+    <Author value="Community" />
+    <Version value="0.1.0" />
+    <Dependencies>
+        <Dependency name="SandboxOptionsFramework" />
+    </Dependencies>
+</xml>
