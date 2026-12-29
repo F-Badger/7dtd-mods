@@ -79,7 +79,8 @@ namespace SandboxOptionsFramework
 
                 for (int i = 0; i < tabs.Length; i++)
                 {
-                    XUiController tab = tabs.GetValue(i) as XUiController;
+                    XUiC_TabSelectorTab tab =
+                        tabs.GetValue(i) as XUiC_TabSelectorTab;
 
                     if (tab == null ||
                         !String.Equals(
