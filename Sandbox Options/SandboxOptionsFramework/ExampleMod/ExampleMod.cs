@@ -25,14 +25,27 @@ namespace ExampleMod
             }
         }
 
+        // The framework always returns strings. This mod converts "true"/"false"
+        // to bool itself to demonstrate the intended usage.
         public static bool FeatureEnabled
         {
-            get { return ModSandboxOptionStore.GetBoolean(ModId, "EnableFeature", true); }
+            get
+            {
+                string value = ModSandboxOptionStore.GetString(
+                    ModId, "EnableFeature", "true");
+
+                bool parsed;
+                return Boolean.TryParse(value, out parsed) && parsed;
+            }
         }
 
         public static string TestMode
         {
-            get { return ModSandboxOptionStore.GetString(ModId, "TestMode", "Standard"); }
+            get
+            {
+                return ModSandboxOptionStore.GetString(
+                    ModId, "TestMode", "Standard");
+            }
         }
 
         [HarmonyPatch]
@@ -62,11 +75,8 @@ namespace ExampleMod
                 if (valuesLogged || __instance == null)
                     return;
 
-                bool enabled = FeatureEnabled;
-                string mode = TestMode;
-
                 Log.Out("[ExampleMod] Successfully read Sandbox Options: " +
-                    "EnableFeature=" + enabled + ", TestMode=" + mode);
+                    "EnableFeature=" + FeatureEnabled + ", TestMode=" + TestMode);
 
                 valuesLogged = true;
             }
