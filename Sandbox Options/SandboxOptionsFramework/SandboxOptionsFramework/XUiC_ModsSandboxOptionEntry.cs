@@ -40,17 +40,25 @@ namespace SandboxOptionsFramework
                 controlCombo.Elements.Add("Off");
                 controlCombo.Elements.Add("On");
 
-                CurrentValue =
-                    definition.DefaultValue == "true"
-                        ? "On"
-                        : "Off";
+                bool defaultValue = String.Equals(
+                    definition.DefaultValue, "true",
+                    System.StringComparison.OrdinalIgnoreCase);
+                bool savedValue = ModSandboxOptionStore.GetBoolean(
+                    ModId, OptionId, defaultValue);
+
+                CurrentValue = savedValue ? "On" : "Off";
             }
             else if (definition.Type == "list")
             {
                 foreach (string value in definition.Values)
                     controlCombo.Elements.Add(value);
 
-                CurrentValue = definition.DefaultValue;
+                string savedValue = ModSandboxOptionStore.GetString(
+                    ModId, OptionId, definition.DefaultValue);
+
+                CurrentValue = definition.Values.Contains(savedValue)
+                    ? savedValue
+                    : definition.DefaultValue;
             }
 
             controlCombo.Value = CurrentValue;
@@ -59,6 +67,25 @@ namespace SandboxOptionsFramework
                 "[SandboxOptionsFramework] Created option: " +
                 ModId + "/" + OptionId +
                 " = " + CurrentValue);
+        }
+
+        public void SaveValue()
+        {
+            if (definition == null || String.IsNullOrEmpty(CurrentValue))
+                return;
+
+            if (definition.Type == "boolean")
+            {
+                ModSandboxOptionStore.SetBoolean(
+                    ModId, OptionId,
+                    String.Equals(CurrentValue, "On",
+                        System.StringComparison.OrdinalIgnoreCase));
+            }
+            else if (definition.Type == "list")
+            {
+                ModSandboxOptionStore.SetString(
+                    ModId, OptionId, CurrentValue);
+            }
         }
 
         [XuiBindEvent("OnValueChanged", "controlCombo")]
