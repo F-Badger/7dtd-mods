@@ -12,10 +12,19 @@ namespace ExampleMod
 
         public void InitMod(Mod modInstance)
         {
-            harmony = new Harmony("com.examplemod.sandboxoptionstest");
-            harmony.PatchAll(Assembly.GetExecutingAssembly());
-
-            Log.Out("[ExampleMod] Loaded. Saved sandbox options will be shown in-game when the player enters the world.");
+            try
+            {
+                Log.Out("[ExampleMod] InitMod started.");
+                harmony = new Harmony("com.examplemod.sandboxoptionstest");
+                harmony.PatchAll(Assembly.GetExecutingAssembly());
+                Log.Out("[ExampleMod] Harmony patches applied.");
+                Log.Out("[ExampleMod] Current saved values: EnableFeature=" +
+                    FeatureEnabled + ", TestMode=" + TestMode);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[ExampleMod] Initialization failed: " + ex);
+            }
         }
 
         public static bool FeatureEnabled
@@ -32,13 +41,14 @@ namespace ExampleMod
         private static class PlayerUpdatePatch
         {
             private static bool notificationShown;
+            private static bool lookupWarningShown;
 
             private static MethodBase TargetMethod()
             {
                 Type playerType = AccessTools.TypeByName("EntityPlayerLocal");
                 if (playerType == null)
                 {
-                    Log.Error("[ExampleMod] Could not find EntityPlayerLocal.");
+                    Log.Error("[ExampleMod] Could not find EntityPlayerLocal for notification patch.");
                     return null;
                 }
 
@@ -55,60 +65,71 @@ namespace ExampleMod
                 if (notificationShown || __instance == null)
                     return;
 
-                notificationShown = true;
-
                 bool enabled = FeatureEnabled;
                 string mode = TestMode;
                 string message = "Example Mod test - Feature: " +
                     (enabled ? "ON" : "OFF") + " | Mode: " + mode;
+
+                Log.Out("[ExampleMod] Player update reached. Read values: " + message);
 
                 try
                 {
                     Type gameManagerType = AccessTools.TypeByName("GameManager");
                     if (gameManagerType == null)
                     {
-                        Log.Error("[ExampleMod] Could not find GameManager.");
+                        if (!lookupWarningShown)
+                            Log.Warning("[ExampleMod] GameManager type not found; values were still read: " + message);
+                        lookupWarningShown = true;
                         return;
                     }
 
-                    MethodInfo tooltipMethod = null;
                     MethodInfo[] methods = gameManagerType.GetMethods(
                         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
 
+                    MethodInfo tooltipMethod = null;
                     foreach (MethodInfo method in methods)
                     {
-                        if (method.Name != "ShowTooltipWithAlert")
+                        if (method.Name != "ShowTooltipWithAlert" &&
+                            method.Name != "ShowTooltip")
                             continue;
 
                         ParameterInfo[] parameters = method.GetParameters();
+                        if (parameters.Length < 2 || parameters.Length > 3)
+                            continue;
+
+                        if (!parameters[0].ParameterType.IsInstanceOfType(__instance) ||
+                            parameters[1].ParameterType != typeof(string))
+                            continue;
+
                         if (parameters.Length == 3 &&
-                            parameters[0].ParameterType.IsInstanceOfType(__instance) &&
-                            parameters[1].ParameterType == typeof(string) &&
-                            parameters[2].ParameterType == typeof(string))
-                        {
-                            tooltipMethod = method;
+                            parameters[2].ParameterType != typeof(string))
+                            continue;
+
+                        tooltipMethod = method;
+                        if (method.Name == "ShowTooltipWithAlert")
                             break;
-                        }
                     }
 
                     if (tooltipMethod == null)
                     {
-                        Log.Warning("[ExampleMod] ShowTooltipWithAlert(EntityPlayer, string, string) was not found. Read values: " + message);
+                        if (!lookupWarningShown)
+                            Log.Warning("[ExampleMod] No compatible GameManager tooltip method found. Values read: " + message);
+                        lookupWarningShown = true;
                         return;
                     }
 
-                    tooltipMethod.Invoke(null, new object[]
-                    {
-                        __instance,
-                        message,
-                        "levelupplayer"
-                    });
+                    object[] args = tooltipMethod.GetParameters().Length == 2
+                        ? new object[] { __instance, message }
+                        : new object[] { __instance, message, "levelupplayer" };
 
-                    Log.Out("[ExampleMod] Read saved sandbox options: " + message);
+                    tooltipMethod.Invoke(null, args);
+                    notificationShown = true;
+                    Log.Out("[ExampleMod] Notification displayed. " + message);
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("[ExampleMod] Failed to show sandbox option test notification: " + ex);
+                    Log.Error("[ExampleMod] Notification attempt failed; values read were: " +
+                        message + ". Exception: " + ex);
                 }
             }
         }
