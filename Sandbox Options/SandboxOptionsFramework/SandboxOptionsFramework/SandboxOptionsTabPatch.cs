@@ -262,7 +262,7 @@ namespace SandboxOptionsFramework
                     new XElement(
                         "label",
                         new XAttribute("name", "ModHeadingLabel"),
-                        new XAttribute("pos", "60,-22"),
+                        new XAttribute("pos", "75,-22"),
                         new XAttribute("width", "670"),
                         new XAttribute("height", "40"),
                         new XAttribute("text", mod.ModId),
