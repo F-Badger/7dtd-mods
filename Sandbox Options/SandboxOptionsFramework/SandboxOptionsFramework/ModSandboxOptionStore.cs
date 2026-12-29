@@ -27,6 +27,17 @@ namespace SandboxOptionsFramework
             return TryRead(modId, id, out raw) && Boolean.TryParse(raw, out value) ? value : fallback;
         }
 
+        public static string GetString(string modId, string id, string fallback)
+        {
+            string raw;
+            return TryRead(modId, id, out raw) ? raw : fallback;
+        }
+
+        public static void SetString(string modId, string id, string value)
+        {
+            Write(modId, id, value ?? String.Empty);
+        }
+
         public static int GetInteger(string modId, string id, int fallback)
         {
             string raw;
